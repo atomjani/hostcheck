@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostCheck - Web Hosting Kompatibilitás Tesztelő</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="#3b82f6"/>
+                    <path d="M8 20h24M20 8v24M12 12l16 16M28 12L12 28" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h1>HostCheck</h1>
+            </div>
+            <p class="tagline">Web Hosting Kompatibilitás Tesztelő</p>
+        </header>
+
+        <section class="input-section">
+            <h2>Alapadatok</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="hostName">Tárhely neve *</label>
+                    <input type="text" id="hostName" placeholder="pl. example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactEmail">Email (opcionális)</label>
+                    <input type="email" id="contactEmail" placeholder="email@pelda.hu">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notes">Megjegyzések (opcionális)</label>
+                <textarea id="notes" rows="2" placeholder="Pl. tesztelés időpontja, cél..."></textarea>
+            </div>
+        </section>
+
+        <section class="tests-section">
+            <div class="section-header">
+                <h2>Tesztek</h2>
+                <button id="runTests" class="btn btn-primary">
+                    <span class="btn-icon">▶</span> Tesztek futtatása
+                </button>
+            </div>
+
+            <div class="test-categories" id="testCategories">
+                <div class="category" data-category="php">
+                    <div class="category-header">
+                        <span class="category-icon">🐘</span>
+                        <span class="category-name">PHP</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="server">
+                    <div class="category-header">
+                        <span class="category-icon">🖥️</span>
+                        <span class="category-name">Szerver</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="database">
+                    <div class="category-header">
+                        <span class="category-icon">🗄️</span>
+                        <span class="category-name">Adatbázis</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="nodejs">
+                    <div class="category-header">
+                        <span class="category-icon">📦</span>
+                        <span class="category-name">Node.js</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="python">
+                    <div class="category-header">
+                        <span class="category-icon">🐍</span>
+                        <span class="category-name">Python</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="features">
+                    <div class="category-header">
+                        <span class="category-icon">⚡</span>
+                        <span class="category-name">Extra funkciók</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="category" data-category="javascript">
+                    <div class="category-header">
+                        <span class="category-icon">🌐</span>
+                        <span class="category-name">JavaScript (Böngésző)</span>
+                        <span class="category-status pending">Függőben</span>
+                    </div>
+                    <div class="category-progress">
+                        <div class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="resultsSection" style="display: none;">
+            <div class="section-header">
+                <h2>Eredmények</h2>
+                <div class="action-buttons">
+                    <button id="saveJson" class="btn btn-secondary">💾 JSON mentése</button>
+                    <button id="uploadGithub" class="btn btn-secondary">📤 GitHub feltöltés</button>
+                </div>
+            </div>
+
+            <div class="results-summary" id="resultsSummary"></div>
+            <div class="results-details" id="resultsDetails"></div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <div class="modal" id="githubModal">
+        <div class="modal-content">
+            <h3>GitHub feltöltés</h3>
+            <div class="form-group">
+                <label for="githubToken">GitHub Personal Access Token</label>
+                <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
+                <small>Token létrehozása: Settings → Developer settings → Personal access tokens</small>
+            </div>
+            <div class="form-group">
+                <label for="repoName">Repository név</label>
+                <input type="text" id="repoName" placeholder="hostcheck-results">
+            </div>
+            <div class="modal-actions">
+                <button id="cancelGithub" class="btn btn-secondary">Mégse</button>
+                <button id="confirmGithub" class="btn btn-primary">Feltöltés</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
