@@ -506,3 +506,125 @@ section h2 {
         justify-content: center;
     }
 }
+
+.recommendations-card {
+    border: 2px solid var(--color-primary);
+}
+
+.score-display {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.score-circle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    border: 4px solid var(--border-color);
+    margin-bottom: 8px;
+}
+
+.score-circle.grade-a { border-color: var(--color-success); background: rgba(34, 197, 94, 0.15); }
+.score-circle.grade-b { border-color: #4ade80; background: rgba(74, 222, 128, 0.15); }
+.score-circle.grade-c { border-color: var(--color-warning); background: rgba(245, 158, 11, 0.15); }
+.score-circle.grade-d { border-color: #f97316; background: rgba(249, 115, 22, 0.15); }
+.score-circle.grade-f { border-color: var(--color-error); background: rgba(239, 68, 68, 0.15); }
+
+.score-grade {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.score-circle.grade-a .score-grade { color: var(--color-success); }
+.score-circle.grade-b .score-grade { color: #4ade80; }
+.score-circle.grade-c .score-grade { color: var(--color-warning); }
+.score-circle.grade-d .score-grade { color: #f97316; }
+.score-circle.grade-f .score-grade { color: var(--color-error); }
+
+.score-value {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.score-label {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.rec-section {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.rec-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.rec-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 4px;
+}
+
+.rec-title.strength {
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--color-success);
+}
+
+.rec-title.tech {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--color-primary);
+}
+
+.rec-title.priority {
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
+}
+
+.rec-title.usecase {
+    background: rgba(236, 72, 153, 0.15);
+    color: #ec4899;
+}
+
+.rec-title.weakness {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--color-error);
+}
+
+.rec-title.warning {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-warning);
+}
+
+.rec-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.rec-list li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    font-size: 0.9rem;
+    color: var(--color-text);
+}
+
+.rec-list li::before {
+    content: "•";
+    position: absolute;
+    left: 4px;
+    color: var(--color-text-muted);
+}

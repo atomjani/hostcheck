@@ -27,6 +27,7 @@ $results['database'] = testDatabase();
 $results['features'] = testFeatures();
 $results['nodejs'] = testNodeJS();
 $results['python'] = testPython();
+$results['recommendations'] = generateRecommendations($results);
 
 echo json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
@@ -198,4 +199,254 @@ function testPython() {
     $python['status'] = $python['available'] ? 'supported' : 'unsupported';
     
     return $python;
+}
+
+function generateRecommendations($results) {
+    $recs = [
+        'overall_score' => 0,
+        'overall_grade' => 'F',
+        'strengths' => [],
+        'weaknesses' => [],
+        'recommended_technologies' => [],
+        'priorities' => [],
+        'use_cases' => [],
+        'warnings' => []
+    ];
+    
+    $score = 0;
+    $maxScore = 100;
+    
+    $phpVer = (float)$results['php']['version'];
+    if ($phpVer >= 8.2) $score += 20;
+    elseif ($phpVer >= 8.1) $score += 17;
+    elseif ($phpVer >= 8.0) $score += 14;
+    elseif ($phpVer >= 7.4) $score += 10;
+    elseif ($phpVer >= 7.3) $score += 7;
+    else $score += 3;
+    
+    if ($phpVer >= 8.1) {
+        $recs['strengths'][] = 'Modern PHP 8.1+ verzió - Használj attribútumokat, readonly properties, enum-okat';
+    } elseif ($phpVer >= 8.0) {
+        $recs['strengths'][] = 'PHP 8.0 elérhető - Használj named arguments, match expression-t';
+    } elseif ($phpVer >= 7.4) {
+        $recs['strengths'][] = 'PHP 7.4 támogatott - Használhatsz arrow functions-t';
+    } else {
+        $recs['weaknesses'][] = 'Elavult PHP verzió - Frissíts legalább 7.4-re';
+        $recs['warnings'][] = 'Biztonsági kockázat: a PHP verzió nem kap már frissítéseket';
+    }
+    
+    $requiredExt = $results['php']['extensions']['required'];
+    $loadedRequired = count(array_filter($requiredExt, fn($e) => $e['loaded']));
+    $score += ($loadedRequired / count($requiredExt)) * 15;
+    
+    if ($loadedRequired === count($requiredExt)) {
+        $recs['strengths'][] = 'Minden kötelező PHP bővítmény telepítve';
+        $recs['recommended_technologies'][] = 'WordPress, Laravel, Symfony, CodeIgniter - bármely népszerű PHP keretrendszer';
+    } else {
+        $missing = array_keys(array_filter($requiredExt, fn($e) => !$e['loaded']));
+        $recs['weaknesses'][] = 'Hiányzó bővítmények: ' . implode(', ', $missing);
+    }
+    
+    $optionalExt = $results['php']['extensions']['optional'];
+    if (!empty($optionalExt['imagick']['loaded'])) {
+        $recs['strengths'][] = 'ImageMagick támogatás - Kiváló képfeldolgozáshoz';
+        $recs['recommended_technologies'][] = 'Képgenerálás, thumbnail készítés, grafikonok (Chart.js, Intervention Image)';
+    }
+    if (!empty($optionalExt['redis']['loaded']) || !empty($optionalExt['memcached']['loaded'])) {
+        $recs['strengths'][] = 'Cache bővítmény elérhető (Redis/Memcached)';
+        $recs['recommended_technologies'][] = 'Laravel cache, session store, valós idejű alkalmazások';
+        $recs['priorities'][] = 'Implementálj caching réteget a teljesítményhez';
+    }
+    if (!empty($optionalExt['bcmath']['loaded'])) {
+        $recs['recommended_technologies'][] = 'Precíz számítások (pénzügyi alkalmazások, fizetésintegráció)';
+    }
+    
+    $db = $results['database'];
+    if (!empty($db['pdo_mysql']['supported']) || !empty($db['mysqli']['supported'])) {
+        $score += 12;
+        $recs['strengths'][] = 'MySQL/MariaDB támogatás';
+        $recs['recommended_technologies'][] = 'WordPress, Magento, bármely MySQL-alapú alkalmazás';
+        if (!empty($db['pdo_mysql']['supported'])) {
+            $recs['recommended_technologies'][] = 'PDO használata az adatbázis műveletekhez (biztonságosabb)';
+        }
+    }
+    if (!empty($db['pdo_pgsql']['supported'])) {
+        $score += 10;
+        $recs['strengths'][] = 'PostgreSQL támogatás - Komplex adatkezeléshez';
+        $recs['recommended_technologies'][] = 'Laravel (PostgreSQL), Django, Rails - ha PostgreSQL preferált';
+    }
+    if (!empty($db['pdo_sqlite']['supported'])) {
+        $score += 5;
+        $recs['recommended_technologies'][] = 'Kis alkalmazások, prototípusok SQLite-dal';
+    }
+    if (!$db['pdo_mysql']['supported'] && !$db['mysqli']['supported']) {
+        $recs['weaknesses'][] = 'Nincs MySQL támogatás - Korlátozott az alkalmazásválasztás';
+    }
+    
+    $node = $results['nodejs'];
+    if ($node['available']) {
+        $score += 15;
+        $recs['strengths'][] = "Node.js elérhető ({$node['version']})";
+        $recs['recommended_technologies'][] = 'Express.js, NestJS, API backend';
+        $recs['recommended_technologies'][] = 'Real-time alkalmazások (Socket.io, WebSocket)';
+        $recs['recommended_technologies'][] = 'Serverless funkciók, Lambda style functions';
+        $recs['priorities'][] = 'Építs API-t Node.js-szel a gyorsabb válaszidőkért';
+        if (!empty($node['npm_available'])) {
+            $recs['strengths'][] = 'NPM package manager elérhető';
+        }
+    }
+    
+    $python = $results['python'];
+    if ($python['available']) {
+        $score += 12;
+        $pyVer = $python['version'];
+        $recs['strengths'][] = "Python elérhető ($pyVer)";
+        if (strpos($pyVer, '3.1') !== false || (strpos($pyVer, '3.') !== false && strpos($pyVer, '3.0') === false)) {
+            $recs['recommended_technologies'][] = 'Django, Flask - modern web alkalmazások';
+            $recs['recommended_technologies'][] = 'FastAPI - gyors API fejlesztés';
+            $recs['recommended_technologies'][] = 'Data science, ML integráció (TensorFlow, PyTorch)';
+        }
+        if (!empty($python['pip_available'])) {
+            $recs['strengths'][] = 'Pip package manager elérhető';
+        }
+    }
+    
+    $features = $results['features'];
+    if (!empty($features['https']['supported'])) {
+        $score += 8;
+        $recs['strengths'][] = 'HTTPS támogatás - Biztonságos kapcsolat';
+        $recs['priorities'][] = 'Kényszerítsd a HTTPS használatát (.htaccess, nginx config)';
+    } else {
+        $recs['weaknesses'][] = 'Nincs HTTPS konfigurálva';
+        $recs['warnings'][] = 'SSL tanúsítvány beállítása szükséges (Let\'s Encrypt)';
+    }
+    
+    if (!empty($features['http2']['supported'])) {
+        $score += 8;
+        $recs['strengths'][] = 'HTTP/2 támogatás - Gyorsabb oldalbetöltés';
+    }
+    
+    if (!empty($features['gzip']['supported'])) {
+        $score += 5;
+        $recs['strengths'][] = 'GZIP tömörítés engedélyezve';
+    }
+    
+    if (!empty($features['cron']['detected'])) {
+        $score += 5;
+        $recs['strengths'][] = 'Cron elérhető - Ütemezett feladatokhoz';
+        $recs['recommended_technologies'][] = 'Email küldés, backup, cache tisztítás ütemezése';
+    }
+    
+    if (!empty($features['mail']['supported']) || !empty($features['smtp']['supported'])) {
+        $score += 5;
+        $recs['strengths'][] = 'Email támogatás';
+        $recs['recommended_technologies'][] = 'Newsletter, user registration, password reset';
+    } else {
+        $recs['warnings'][] = 'Email funkció nem elérhető - külső SMTP szükséges (pl. SendGrid, Mailgun)';
+    }
+    
+    $phpConfig = $results['php']['config'];
+    $memory = $phpConfig['memory_limit'];
+    $execTime = $phpConfig['max_execution_time'];
+    $uploadSize = $phpConfig['upload_max_filesize'];
+    
+    $memValue = (int)$memory;
+    if (strpos($memory, 'G') !== false) $memValue *= 1024;
+    
+    if ($memValue >= 256) {
+        $score += 5;
+        $recs['strengths[]'] = "Bőséges memória limit ($memory)";
+        $recs['recommended_technologies'][] = 'Nagy alkalmazások, komplex feldolgozás';
+    } elseif ($memValue >= 128) {
+        $score += 3;
+        $recs['strengths'][] = "Megfelelő memória limit ($memory)";
+    } elseif ($memValue < 64) {
+        $recs['weaknesses'][] = "Alacsony memória limit ($memory) - korlátozza az alkalmazást";
+        $recs['warnings'][] = 'Memory limit emelése szükséges lehet nagyobb alkalmazásokhoz';
+    }
+    
+    if ($execTime >= 300) {
+        $score += 3;
+        $recs['strengths'][] = "Hosszú execution time ($execTime s) - háttérben futó feladatokhoz";
+    } elseif ($execTime < 30) {
+        $recs['warnings'][] = "Alacsony max execution time ($execTime s) - hosszú folyamatokhoz cron javasolt";
+    }
+    
+    $uploadValue = (int)$uploadSize;
+    if (strpos($uploadSize, 'M') !== false) $uploadValue = $uploadValue;
+    elseif (strpos($uploadSize, 'G') !== false) $uploadValue *= 1024;
+    
+    if ($uploadValue >= 64) {
+        $score += 3;
+        $recs['strengths'][] = "Nagy fájl feltöltés támogatott ($uploadSize)";
+    }
+    
+    $serverType = $results['server']['type'];
+    if ($serverType === 'Apache') {
+        $score += 5;
+        $recs['strengths'][] = 'Apache szerver - .htaccess támogatás, rugalmas konfiguráció';
+        $recs['recommended_technologies'][] = 'WordPress, Laravel (ottisan) - egyszerű .htaccess rewrite';
+    } elseif ($serverType === 'Nginx') {
+        $score += 7;
+        $recs['strengths'][] = 'Nginx szerver - Kiváló teljesítmény, alacsony memória';
+        $recs['recommended_technologies'][] = 'High-traffic alkalmazások, API-k';
+        $recs['priorities'][] = 'Nginx + PHP-FPM konfiguráció optimalizálása';
+    } elseif ($serverType === 'LiteSpeed') {
+        $score += 8;
+        $recs['strengths'][] = 'LiteSpeed - Apache kompatibilitás, kiváló teljesítmény';
+        $recs['recommended_technologies'][] = 'WordPress (LSCache), e-commerce oldalak';
+    }
+    
+    $js = $results['javascript'];
+    $jsScore = 0;
+    if (!empty($js['fetch']['supported'])) $jsScore += 2;
+    if (!empty($js['localStorage']['supported'])) $jsScore += 2;
+    if (!empty($js['webSocket']['supported'])) $jsScore += 3;
+    if (!empty($js['serviceWorker']['supported'])) $jsScore += 3;
+    $score += $jsScore;
+    
+    if ($jsScore >= 6) {
+        $recs['strengths'][] = 'Modern JavaScript API-k támogatottak';
+        $recs['recommended_technologies'][] = 'React, Vue, Angular - modern SPA keretrendszerek';
+        if (!empty($js['serviceWorker']['supported'])) {
+            $recs['recommended_technologies'][] = 'PWA (Progressive Web App) fejlesztés';
+        }
+    }
+    
+    if ($score >= 85) {
+        $recs['overall_grade'] = 'A';
+        $recs['use_cases'][] = 'Professzionális web alkalmazások';
+        $recs['use_cases'][] = 'E-commerce megoldások';
+        $recs['use_cases'][] = 'High-traffic oldalak';
+    } elseif ($score >= 70) {
+        $recs['overall_grade'] = 'B';
+        $recs['use_cases'][] = 'Blog, portfólió oldalak';
+        $recs['use_cases'][] = 'Kis-közepes web alkalmazások';
+        $recs['use_cases'][] = 'WordPress oldalak';
+    } elseif ($score >= 55) {
+        $recs['overall_grade'] = 'C';
+        $recs['use_cases'][] = 'Egyszerű web oldalak';
+        $recs['use_cases'][] = 'Landing page-ek';
+    } elseif ($score >= 40) {
+        $recs['overall_grade'] = 'D';
+        $recs['use_cases'][] = 'Alapvető web prezentációk';
+        $recs['warnings'][] = 'Fejlesztés előtt javasolt a tárhely paramétereinek javítása';
+    } else {
+        $recs['overall_grade'] = 'F';
+        $recs['use_cases'][] = 'Statikus HTML oldalak';
+        $recs['warnings'][] = 'Javasolt másik tárhely szolgáltató választása';
+    }
+    
+    $recs['overall_score'] = min(100, $score);
+    
+    if (empty($recs['strengths'])) {
+        $recs['strengths'][] = 'Alapvető PHP futtatás elérhető';
+    }
+    
+    if (empty($recs['recommended_technologies'])) {
+        $recs['recommended_technologies'][] = 'Statikus web oldalak';
+        $recs['recommended_technologies'][] = 'Egyszerű HTML/CSS/JS';
+    }
+    
+    return $recs;
 }

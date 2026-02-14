@@ -328,6 +328,76 @@ const app = {
                     `).join('')}
                 </div>
             </div>
+
+            <div class="detail-card recommendations-card">
+                <div class="detail-header">
+                    <span>💡 Javaslatok és elemzés</span>
+                    <span class="detail-toggle">▼</span>
+                </div>
+                <div class="detail-content show">
+                    <div class="score-display">
+                        <div class="score-circle grade-${this.results.recommendations.overall_grade.toLowerCase()}">
+                            <span class="score-grade">${this.results.recommendations.overall_grade}</span>
+                            <span class="score-value">${this.results.recommendations.overall_score}</span>
+                        </div>
+                        <div class="score-label">Értékelés</div>
+                    </div>
+                    
+                    ${this.results.recommendations.strengths.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title strength">✅ Erősségek</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.strengths.map(s => `<li>${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${this.results.recommendations.recommended_technologies.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title tech">🔧 Ajánlott technológiák</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.recommended_technologies.map(t => `<li>${t}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${this.results.recommendations.priorities.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title priority">🎯 Fejlesztési prioritások</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.priorities.map(p => `<li>${p}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${this.results.recommendations.use_cases.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title usecase">💼 Ajánlott felhasználási területek</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.use_cases.map(u => `<li>${u}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${this.results.recommendations.weaknesses.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title weakness">⚠️ Gyengeségek</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.weaknesses.map(w => `<li>${w}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    ${this.results.recommendations.warnings.length > 0 ? `
+                        <div class="rec-section">
+                            <h4 class="rec-title warning">🚨 Figyelmeztetések</h4>
+                            <ul class="rec-list">
+                                ${this.results.recommendations.warnings.map(w => `<li>${w}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
         `;
     },
 
