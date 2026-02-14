@@ -355,7 +355,7 @@ function generateRecommendations($results) {
     
     if ($memValue >= 256) {
         $score += 5;
-        $recs['strengths[]'] = "Bőséges memória limit ($memory)";
+        $recs['strengths'][] = "Bőséges memória limit ($memory)";
         $recs['recommended_technologies'][] = 'Nagy alkalmazások, komplex feldolgozás';
     } elseif ($memValue >= 128) {
         $score += 3;
